@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10218B">
+<title>プロンプター</title>
+<style>
+/*@@TOKENS@@*/
+/*@@BUNDLE@@*/
+/*@@APP@@*/
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="top__mark" data-icon="text-size" data-on-strong></span>
+  <div>
+    <h1 class="top__title">プロンプター</h1>
+    <div class="top__sub">原稿を流して、前を向いたまま読むための道具</div>
+  </div>
+  <span class="top__spacer"></span>
+  <button type="button" class="km1-btn" id="helpBtn" aria-label="操作の一覧"><span data-icon="keyboard"></span><span class="lbl">操作の一覧</span></button>
+</header>
+
+<main class="layout">
+  <!-- 原稿 -->
+  <section class="col" aria-labelledby="h-script">
+    <div class="km1-card">
+      <div class="sec-head"><h2 id="h-script">原稿</h2><span class="en">Script</span><span class="grow"></span></div>
+      <div class="km1-field" style="margin-bottom:var(--space-md)">
+        <label class="km1-label" for="title">題名</label>
+        <input class="km1-input" id="title" type="text" placeholder="例: ゼミ発表 12 月" autocomplete="off">
+      </div>
+      <div class="toolbar">
+        <button type="button" class="km1-btn" id="openBtn"><span data-icon="upload"></span><span>ファイルを開く</span></button>
+        <button type="button" class="km1-btn" id="saveBtn"><span data-icon="download"></span><span>テキストで保存</span></button>
+        <button type="button" class="km1-btn km1-btn--subtle" id="clearBtn"><span data-icon="delete"></span><span>本文を消去</span></button>
+        <input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+      </div>
+      <div class="km1-field">
+        <label class="km1-label" for="script">本文</label>
+        <textarea class="km1-input km1-textarea script" id="script" spellcheck="false" aria-describedby="syntax-hint"></textarea>
+      </div>
+      <div class="gauges" aria-live="polite">
+        <div class="gauge"><span class="gauge__label">文字数</span><span class="gauge__value" id="gChars">0<span class="gauge__unit">字</span></span></div>
+        <div class="gauge"><span class="gauge__label">区切り</span><span class="gauge__value" id="gSecs">0<span class="gauge__unit">個</span></span></div>
+        <div class="gauge"><span class="gauge__label">読む時間</span><span class="gauge__value" id="gTime">0:00</span></div>
+        <div class="gauge"><span class="gauge__label">速さ</span><span class="gauge__value" id="gSpeed">300<span class="gauge__unit">字/分</span></span></div>
+      </div>
+      <ul class="syntax" id="syntax-hint">
+        <li><code># 見出し</code><span>区切り（見出し）。一覧から途中の区切りへ飛べます。読む時間には入れません。</span></li>
+        <li><code>[間]</code><span>間（ま）を置く印。いまの速さで約 2 秒ぶん、流れがゆっくりになります。</span></li>
+        <li><code>**語句**</code><span>強調。色と下線で示します。</span></li>
+        <li><code>空行</code><span>段落の区切り。</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 右の列 -->
+  <aside class="col" aria-label="読み上げの準備">
+    <div class="km1-card start">
+      <button type="button" class="km1-btn km1-btn--primary" id="startBtn"><span data-icon="play"></span><span>最初から読み上げを始める</span></button>
+      <button type="button" class="km1-btn" id="resumeBtn" hidden><span data-icon="history"></span><span id="resumeLbl">続きから始める</span></button>
+      <span class="km1-hint">始めたら <kbd>Space</kbd> で止める・動かす、<kbd>Esc</kbd> でこの画面に戻ります。</span>
+    </div>
+
+    <div class="km1-card">
+      <div class="sec-head"><h2>読み上げの形</h2><span class="en">Mode</span></div>
+      <div class="settings">
+        <div class="seg-field">
+          <span class="km1-label" id="l-mode">形</span>
+          <div class="km1-seg seg-wide" role="radiogroup" aria-labelledby="l-mode" data-seg="mode">
+            <button type="button" role="radio" class="km1-seg__opt" data-v="scroll"><span data-icon="arrow-up"></span><span>流す（カメラ向け）</span></button>
+            <button type="button" role="radio" class="km1-seg__opt" data-v="step"><span data-icon="timer"></span><span>時間で送る</span></button>
+          </div>
+          <span class="km1-hint" id="modeHint"></span>
+        </div>
+        <div class="seg-field only-step">
+          <span class="km1-label" id="l-unit">送る単位</span>
+          <div class="km1-seg" role="radiogroup" aria-labelledby="l-unit" data-seg="unit">
+            <button type="button" role="radio" class="km1-seg__opt" data-v="sentence">1 文ずつ</button>
+            <button type="button" role="radio" class="km1-seg__opt" data-v="line">1 行ずつ</button>
+            <button type="button" role="radio" class="km1-seg__opt" data-v="para">1 段落ずつ</button>
+          </div>
+        </div>
+        <div class="km1-field km1-slider only-step">
+          <div class="km1-slider__head"><label class="km1-label" for="sGap">次へ送る前の間</label><output class="km1-slider__value" for="sGap" id="oGap"></output></div>
+          <input class="km1-slider__input" id="sGap" type="range" min="0" max="3" step="0.5">
+          <span class="km1-hint">読み終わってから次を出すまでの待ち時間。息つぎの分です。</span>
+        </div>
+        <div class="seg-field">
+          <span class="km1-label" id="l-pace">速さの決め方</span>
+          <div class="km1-seg" role="radiogroup" aria-labelledby="l-pace" data-seg="pace">
+            <button type="button" role="radio" class="km1-seg__opt" data-v="speed">速さで決める</button>
+            <button type="button" role="radio" class="km1-seg__opt" data-v="total">全体の時間で決める</button>
+          </div>
+        </div>
+        <fieldset class="total only-total">
+          <legend class="km1-label">全体の時間</legend>
+          <div class="total__row">
+            <input class="km1-input total__in" id="tMin" type="number" inputmode="numeric" min="0" max="600" aria-label="分"><span>分</span>
+            <input class="km1-input total__in" id="tSec" type="number" inputmode="numeric" min="0" max="59" aria-label="秒"><span>秒</span>
+          </div>
+          <span class="km1-hint" id="paceHint" aria-live="polite"></span>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="km1-card">
+      <div class="sec-head"><h2 id="h-sec">区切り</h2><span class="en">Sections</span></div>
+      <ul class="sections" id="sections" aria-labelledby="h-sec"></ul>
+      <p class="sections-empty" id="sectionsEmpty"><code>#</code> で始まる行を書くと、ここに区切りが並び、その場所から始められます。</p>
+    </div>
+
+    <div class="km1-card">
+      <div class="sec-head"><h2>表示の設定</h2><span class="en">Display</span></div>
+      <div class="settings">
+        <div class="preview" id="preview" aria-hidden="true">
+          <div class="preview__line only-scroll" id="pvLine"></div>
+          <div class="preview__text" id="pvText">本日はお集まりいただき、ありがとうございます。</div>
+          <span class="preview__cap">見本</span>
+        </div>
+
+        <div class="km1-field km1-slider">
+          <div class="km1-slider__head"><label class="km1-label" for="sCpm">読む速さ</label><output class="km1-slider__value" for="sCpm" id="oCpm"></output></div>
+          <input class="km1-slider__input" id="sCpm" type="range" min="120" max="600" step="10">
+          <div class="km1-slider__marks" aria-hidden="true"><span>ゆっくり</span><span>速い</span></div>
+          <span class="km1-hint"><span class="only-total">「全体の時間で決める」にしている間は、時間から自動で決まります。</span>ニュースを読む速さは 1 分あたり 300 字ほどです。</span>
+        </div>
+        <div class="km1-field km1-slider">
+          <div class="km1-slider__head"><label class="km1-label" for="sSize">文字の大きさ</label><output class="km1-slider__value" for="sSize" id="oSize"></output></div>
+          <input class="km1-slider__input" id="sSize" type="range" min="24" max="160" step="4">
+        </div>
+        <div class="row2">
+          <div class="km1-field km1-slider">
+            <div class="km1-slider__head"><label class="km1-label" for="sLh">行の間隔</label><output class="km1-slider__value" for="sLh" id="oLh"></output></div>
+            <input class="km1-slider__input" id="sLh" type="range" min="1.2" max="2.2" step="0.1">
+          </div>
+          <div class="km1-field km1-slider">
+            <div class="km1-slider__head"><label class="km1-label" for="sMargin">左右の余白</label><output class="km1-slider__value" for="sMargin" id="oMargin"></output></div>
+            <input class="km1-slider__input" id="sMargin" type="range" min="0" max="30" step="1">
+          </div>
+        </div>
+        <div class="km1-field km1-slider only-scroll">
+          <div class="km1-slider__head"><label class="km1-label" for="sLine">読む位置（画面の上から）</label><output class="km1-slider__value" for="sLine" id="oLine"></output></div>
+          <input class="km1-slider__input" id="sLine" type="range" min="15" max="70" step="1">
+          <span class="km1-hint">カメラのレンズに近い高さにすると、目線が自然になります。</span>
+        </div>
+
+        <div class="seg-field">
+          <span class="km1-label" id="l-scheme">配色</span>
+          <div class="km1-seg" role="radiogroup" aria-labelledby="l-scheme" data-seg="scheme">
+            <button type="button" role="radio" class="km1-seg__opt" data-v="dark">黒地に白</button>
+            <button type="button" role="radio" class="km1-seg__opt" data-v="amber">黒地に黄</button>
+            <button type="button" role="radio" class="km1-seg__opt" data-v="light">白地に黒</button>
+          </div>
+        </div>
+        <div class="seg-field">
+          <span class="km1-label" id="l-count">始める前の数え読み</span>
+          <div class="km1-seg" role="radiogroup" aria-labelledby="l-count" data-seg="countdown">
+            <button type="button" role="radio" class="km1-seg__opt" data-v="0">なし</button>
+            <button type="button" role="radio" class="km1-seg__opt" data-v="3">3 秒</button>
+            <button type="button" role="radio" class="km1-seg__opt" data-v="5">5 秒</button>
+          </div>
+        </div>
+
+        <div class="switches">
+          <label class="km1-switch" for="sMx"><input id="sMx" type="checkbox" role="switch" class="km1-switch__track"><span>左右を反転（ハーフミラー用）</span></label>
+          <label class="km1-switch" for="sMy"><input id="sMy" type="checkbox" role="switch" class="km1-switch__track"><span>上下を反転</span></label>
+          <label class="km1-switch only-scroll" for="sDim"><input id="sDim" type="checkbox" role="switch" class="km1-switch__track"><span>読み終えた行を暗くする</span></label>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span class="km1-made" title="KM1 デザイン標準で作成"><b>KM1</b>designed by KM1</span>
+  <span>原稿と設定はこのブラウザの中だけに保存されます。</span>
+  <span class="status" id="saveStatus" aria-live="polite"></span>
+</footer>
+
+<!-- 読み上げ画面 -->
+<div class="play" id="play" data-theme="dark" role="application" aria-label="読み上げ画面" aria-roledescription="プロンプター">
+  <div class="stage" id="stage">
+    <div class="content" id="content"></div>
+    <div class="past" id="past"></div>
+    <div class="marker" id="marker"><div class="marker__band" id="band"></div></div>
+    <div class="steps" id="steps">
+      <div class="steps__head"><span class="steps__sec" id="stSec"><span id="stSecName"></span></span><span class="steps__num" id="stNum"></span></div>
+      <div class="steps__prev" id="stPrev" aria-hidden="true"></div>
+      <div class="steps__cur" id="stCur" aria-live="polite"></div>
+      <div class="steps__timer" aria-hidden="true"><i id="stBar"></i></div>
+      <div class="steps__next" id="stNext" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="hud" id="hud">
+    <div class="hud__cell hud__cell--now"><span class="hud__label">いまの区切り</span><span class="hud__value" id="hNow">—</span></div>
+    <div class="hud__cell hud__cell--next"><span class="hud__label">次の区切り</span><span class="hud__value hud__ticker" id="hNext"><span>—</span></span></div>
+    <div class="hud__cell"><span class="hud__label">経過</span><span class="hud__value" id="hEl">0:00</span></div>
+    <div class="hud__cell"><span class="hud__label">残り</span><span class="hud__value" id="hRem">0:00</span></div>
+    <div class="hud__cell hud__cell--speed"><span class="hud__label">速さ</span><span class="hud__value" id="hSpd">300 字/分</span></div>
+    <div class="hud__meter" role="progressbar" aria-label="読んだ割合" aria-valuemin="0" aria-valuemax="100" id="hMeter"><i id="hBar"></i></div>
+  </div>
+
+  <div class="bar" id="bar" role="toolbar" aria-label="読み上げの操作">
+    <button type="button" class="km1-btn km1-btn--subtle" id="bExit"><span data-icon="dismiss"></span><span class="lbl">編集に戻る</span></button>
+    <span class="bar__sep"></span>
+    <button type="button" class="km1-btn km1-btn--subtle km1-btn--icon" id="bPrev" aria-label="前の区切りへ"><span data-icon="chevron-left"></span></button>
+    <button type="button" class="km1-btn km1-btn--primary play-btn" id="bPlay"><span data-icon="play" id="bPlayIcon"></span><span class="lbl" id="bPlayLbl">流す</span></button>
+    <button type="button" class="km1-btn km1-btn--subtle km1-btn--icon" id="bNext" aria-label="次の区切りへ"><span data-icon="chevron-right"></span></button>
+    <span class="bar__sep"></span>
+    <div class="bar__group" role="group" aria-label="速さ">
+      <button type="button" class="km1-btn km1-btn--subtle km1-btn--icon" id="bSlow" aria-label="遅くする"><span data-icon="subtract"></span></button>
+      <span class="bar__val" id="bSpd" aria-live="polite">300<small>字/分</small></span>
+      <button type="button" class="km1-btn km1-btn--subtle km1-btn--icon" id="bFast" aria-label="速くする"><span data-icon="add"></span></button>
+    </div>
+    <span class="bar__sep"></span>
+    <div class="bar__group" role="group" aria-label="文字の大きさ">
+      <button type="button" class="km1-btn km1-btn--subtle km1-btn--icon" id="bSmall" aria-label="文字を小さくする"><span data-icon="zoom-out"></span></button>
+      <span class="bar__val" id="bSize" aria-live="polite">64<small>px</small></span>
+      <button type="button" class="km1-btn km1-btn--subtle km1-btn--icon" id="bBig" aria-label="文字を大きくする"><span data-icon="zoom-in"></span></button>
+    </div>
+    <span class="bar__sep"></span>
+    <button type="button" class="km1-btn km1-btn--subtle" id="bMirror" aria-pressed="false"><span data-icon="sync"></span><span class="lbl">左右反転</span></button>
+    <button type="button" class="km1-btn km1-btn--subtle" id="bFull"><span data-icon="expand" id="bFullIcon"></span><span class="lbl" id="bFullLbl">全画面</span></button>
+  </div>
+
+  <div class="count" id="count" aria-live="assertive"><div class="count__n" id="countN">3</div><div class="count__cap"><span class="key">Space で、数えずにすぐ始めます</span><span class="touch">画面を押すと、数えずにすぐ始めます</span></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<!-- 操作の一覧 -->
+<dialog class="km1-dialog wide" id="helpDlg" aria-labelledby="helpTitle">
+  <h2 class="km1-dialog__title" id="helpTitle">操作の一覧</h2>
+  <div class="km1-dialog__body">
+    <table class="keys">
+      <tbody>
+        <tr><th><kbd>Space</kbd></th><td>流す・止める（数え読みの途中なら、すぐ始める）</td></tr>
+        <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>1 行戻る・1 行進む（「時間で送る」では、前の文・次の文へ）</td></tr>
+        <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>遅くする・速くする（10 字/分ずつ）</td></tr>
+        <tr><th><kbd>PageUp</kbd> <kbd>PageDown</kbd></th><td>前・次の区切りへ（プレゼン用リモコンでも使えます）</td></tr>
+        <tr><th><kbd>Home</kbd></th><td>最初に戻る</td></tr>
+        <tr><th><kbd>+</kbd> <kbd>−</kbd></th><td>文字を大きく・小さく</td></tr>
+        <tr><th><kbd>M</kbd></th><td>左右を反転</td></tr>
+        <tr><th><kbd>F</kbd></th><td>全画面にする・戻す</td></tr>
+        <tr><th><kbd>Esc</kbd></th><td>編集の画面に戻る</td></tr>
+        <tr><th>マウスのホイール・指でなぞる</th><td>手で位置を合わせる（流している間も使えます）。「時間で送る」では、上下になぞると前・次の文へ</td></tr>
+        <tr><th>画面を押す</th><td>流す・止める</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="km1-dialog__actions"><button type="button" class="km1-btn km1-btn--primary" id="helpClose">閉じる</button></div>
+</dialog>
+
+<!-- 本文の消去の確認 -->
+<dialog class="km1-dialog" id="clearDlg" aria-labelledby="clearTitle">
+  <h2 class="km1-dialog__title" id="clearTitle">本文を消去しますか</h2>
+  <div class="km1-dialog__body">題名と本文が空になります。消したあとは元に戻せません。残したいときは、先に「テキストで保存」で書き出してください。</div>
+  <div class="km1-dialog__actions">
+    <button type="button" class="km1-btn" id="clearNo">消去せずに閉じる</button>
+    <button type="button" class="km1-btn km1-btn--danger" id="clearYes">消去する</button>
+  </div>
+</dialog>
+
+<script>
+/*@@ICONS@@*/
+/*@@JS@@*/
+</script>
+</body>
+</html>
